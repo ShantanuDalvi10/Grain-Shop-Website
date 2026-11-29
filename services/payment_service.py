@@ -22,7 +22,7 @@ def create_checkout_session(user_id,cart_item_id,success_url,cancel_url):
                     "price_data":{
                         "currency":"inr",
                         "product_data":{"name":product.product_name},
-                        "unit_amount":product.price * 100
+                        "unit_amount":int(product.price * 100)
                     },
                     "quantity":cart_item.quantity,
                 }
