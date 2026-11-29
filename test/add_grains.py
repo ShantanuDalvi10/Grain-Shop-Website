@@ -2,7 +2,11 @@ from models import Product,db
 from app import app
 
 def add_grains():
+    print("Database type:", db.engine.dialect.name)
 
+    if db.session.execute(db.select(Product)).first():
+        print("Products already exist. Nothing added.")
+        return
     wheat = Product(product_name="Wheat (1 kg)",image_url="static/images/wheat.png",price=30,stock=50)
     rice = Product(product_name="Rice (1 kg)", image_url="static/images/rice.jpg", price=45, stock=40)
     sorghum = Product(product_name="Sorghum (1 kg)", image_url="static/images/sorghum.png", price=40, stock=25)
