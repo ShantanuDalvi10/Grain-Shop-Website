@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Grains Shop{% endblock %}
+
+{% block navbar %}
+<nav class="navbar">
+    <a class="navbar-brand" href="{{ url_for('dash.dashboard') }}">🌾 Grains Shop</a>
+    <div class="navbar-links">
+        <a href="#cart">Cart</a>
+        <span class="navbar-user">{{ current_user.email }}</span>
+        <a href="{{ url_for('auth.logout') }}">Logout</a>
+    </div>
+</nav>
+{% endblock %}
+
+{% block content %}
+    <h1>Our Products</h1>
+
+    <div class="product-grid">
+        {% for product in products %}
+            <div class="product-card">
+                <img src="{{ url_for('static', filename=product.image_url) }}" alt="{{ product.product_name }}">
+                <h3>{{ product.product_name }}</h3>
+                <p class="price">₹{{ product.price }}</p>
+                <p class="stock">Stock: {{ product.stock }}</p>
+
+                {% if product.stock > 0 %}
+                    <form method="POST" action="{{ url_for('dash.add_item_to_cart', product_id=product.id) }}">
+                        <button type="submit" class="btn">Add to cart</button>
+                    </form>
+                {% else %}
+                    <button type="button" class="btn btn-disabled" disabled>Out of stock</button>
+                {% endif %}
+            </div>
+        {% else %}
+            <p>No products available.</p>
+        {% endfor %}
+    </div>
+    {% if cart_items %}
+    <section id="cart" class="cart-section">
+        <h2>Your Cart</h2>
+        {% for item in cart_items %}
+        <div class="cart-item">
+                <img src="{{ url_for('static', filename=item.product.image_url) }}" alt="{{ item.product.product_name }}">
+                <div class="cart-item-info">
+                    <h3>{{ item.product.product_name }}</h3>
+                    <p>Price: ₹{{ item.product.price }}</p>
+                    <p>Quantity: {{ item.quantity }}</p>
+                    <p class="line-total">Total: ₹{{ item.product.price * item.quantity }}</p>
+                </div>
+                <div class="cart-item-actions" >
+                    <form method="post" action="{{url_for('dash.remove_from_cart', cart_item_id=item.id)}}">
+                        <button type="submit" class="remove-link">Remove</button>
+                    </form>
+                    <form method="post" action="{{url_for('pay.buy_item',cart_item_id=item.id)}}">
+                    <button type="submit" class="btn btn-buy">Buy</button>
+                    </form>
+                </div>
+            </div>
+        {% endfor %}
+        {% else %}
+        <p>Your cart is empty.</p>
+    </section>
+{% endif %}
+{% endblock %}
