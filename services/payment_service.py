@@ -80,3 +80,6 @@ def purchase_item(user_id,session_id):
     except Exception:
         db.session.rollback()
         raise
+
+
+
