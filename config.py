@@ -15,3 +15,5 @@ class Config:
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
     STRIPE_SECRET_KEY = os.environ.get("STRIPE_SECRET_KEY")
+    if not STRIPE_SECRET_KEY:
+        raise RuntimeError("There is no Stripe Key present.")

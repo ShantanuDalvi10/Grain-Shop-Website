@@ -26,7 +26,7 @@ def register():
 
     return render_template("register.html",form=form)
 
-@auth.route("/login",methods=["Get","POST"])
+@auth.route("/login",methods=["GET","POST"])
 def login():
     """Used to render login template and call service function associated with it"""
     form = LoginForm()
