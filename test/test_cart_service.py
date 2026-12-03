@@ -1,34 +1,32 @@
-from app import app
-from models import Product, Cart,db
+import pytest
+from models import db,Cart,Product
 from services.cart_services import add_to_cart,get_cart_items
-from services.payment_service import create_checkout_session
 
-PRODUCT_ID = 1
-USER_ID = 1
+def test_add_to_cart(user,product):
+    add_to_cart(user_id=user.id,product_id=product.id)
 
-with app.app_context():
-    # product = db.session.get(Product, PRODUCT_ID)
-    #
-    # print("Stock before:", product.stock)
-    # add_to_cart(USER_ID,PRODUCT_ID)
-    # print("Stock after:", product.stock)
-    #
-    # cart_item = db.session.execute(
-    #     db.select(Cart).where(Cart.user_id==USER_ID,Cart.product_id==PRODUCT_ID)
-    # ).scalar_one_or_none()
-    #
-    # print("cart quantity; ",cart_item.quantity)
+    cart_row = db.session.execute(
+        db.select(Cart).where(Cart.user_id==user.id, Cart.product_id==product.id)
+    ).scalar_one_or_none()
 
-    # for item in get_cart_items(USER_ID):
-    #     print(item.product.product_name, item.product.price, item.quantity)
+    assert cart_row is not None
+    assert cart_row.quantity==1
+    assert db.session.get(Product,product.id).stock == 4
 
-    for item in get_cart_items(1):
-        print("cart row id:", item.id, "| user_id:", item.user_id, "|", item.product.product_name, "x", item.quantity)
+def test_add_to_cart_out_of_stock(user,product):
+    product.stock = 0
+    db.session.commit()
+    with pytest.raises(ValueError,match="Out of Stock"):
+        add_to_cart(user.id,product.id)
+    assert get_cart_items(user.id)==[]
+    assert db.session.get(Product,product.id).stock==0
 
-    url = create_checkout_session(
-        user_id=1,
-        cart_item_id=1,
-        success_url="http://127.0.0.1:5000/payment-success?session_id={CHECKOUT_SESSION_ID}",
-        cancel_url="http://127.0.0.1:5000/payment-cancel",
-    )
-    print(url)
+def test_add_item_twice(user,product):
+    add_to_cart(user.id,product.id)
+    add_to_cart(user.id, product.id)
+    items = get_cart_items(user.id)
+    assert len(items) == 1
+    assert items[0].quantity == 2
+    assert db.session.get(Product,product.id).stock == 3
+
+

@@ -7,6 +7,8 @@ from flask_login import LoginManager
 from routes.auth_routes import auth
 from routes.dashboard_routes import dash
 from routes.payment_routes import pay
+from limiter import limiter
+
 load_dotenv()
 
 login_manager = LoginManager()
@@ -14,6 +16,7 @@ login_manager = LoginManager()
 app = Flask(__name__)
 app.config.from_object(Config)
 db.init_app(app)
+limiter.init_app(app)
 login_manager.init_app(app)
 login_manager.login_view = "auth.login"
 

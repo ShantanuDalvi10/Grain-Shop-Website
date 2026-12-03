@@ -8,7 +8,9 @@
     <div class="navbar-links">
         <a href="#cart">Cart</a>
         <span class="navbar-user">{{ current_user.email }}</span>
-        <a href="{{ url_for('auth.logout') }}">Logout</a>
+        <form action="{{ url_for('auth.logout') }}" method="POST" class="logout-form">
+            <button type="submit" class="logout-btn">Logout</button>
+        </form>
     </div>
 </nav>
 {% endblock %}

@@ -2,10 +2,12 @@ from flask import Blueprint,flash,redirect,url_for,current_app,render_template
 from forms import RegistrationForm,LoginForm
 from services.auth_services import register_user,authenticate_user
 from flask_login import login_required,logout_user,login_user
+from limiter import limiter
 
 auth = Blueprint("auth",__name__)
 
 @auth.route("/register",methods=["GET","POST"])
+@limiter.limit("3 per minute",methods=["POST"])
 def register():
     """This route is used to render register template and call service
     function associated with it"""
@@ -27,6 +29,7 @@ def register():
     return render_template("register.html",form=form)
 
 @auth.route("/login",methods=["GET","POST"])
+@limiter.limit("5 per minute",methods=["POST"])
 def login():
     """Used to render login template and call service function associated with it"""
     form = LoginForm()
@@ -46,7 +49,7 @@ def login():
             flash("There is a problem in user authentication.")
     return render_template("login.html",form=form)
 
-@auth.route("/logout",methods=["GET"])
+@auth.route("/logout",methods=["POST"])
 @login_required
 def logout():
     """Used to logout the user"""
