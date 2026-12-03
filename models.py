@@ -28,3 +28,11 @@ class Cart(db.Model):
     quantity = db.Column(db.Integer,default=1,nullable=False)
     user = db.relationship("User",back_populates="cart")
     product = db.relationship("Product",back_populates="cart")
+
+
+class Completed_Payment(db.Model):
+    __tablename__="completed_payment"
+    id = db.Column(db.Integer,primary_key=True)
+    stripe_session_id = db.Column(db.String(255),unique=True,nullable=False)
+    user_id = db.Column(db.Integer,db.ForeignKey("users.id"),nullable=False)
+

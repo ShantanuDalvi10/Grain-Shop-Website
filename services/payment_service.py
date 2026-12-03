@@ -2,7 +2,7 @@ import stripe
 from flask import current_app
 from stripe import StripeError
 
-from models import db, Cart, Product
+from models import db, Cart, Product,Completed_Payment
 
 
 def create_checkout_session(user_id,cart_item_id,success_url,cancel_url):
@@ -52,6 +52,12 @@ def purchase_item(user_id,session_id):
     if session.payment_status != "paid":
         raise ValueError("Payment was not completed")
 
+    payment_already_done = db.session.execute(
+        db.select(Completed_Payment).where(Completed_Payment.stripe_session_id==session_id)
+    ).scalar_one_or_none()
+    if payment_already_done:
+        raise ValueError("Payment already done.")
+
     try:
         paid_user_id = int(session.metadata["user_id"])
         cart_item_id = int(session.metadata["cart_item_id"])
@@ -76,6 +82,9 @@ def purchase_item(user_id,session_id):
             cart_item.quantity -= paid_quantity
         else:
             db.session.delete(cart_item)
+
+        db.session.add(Completed_Payment(stripe_session_id=session_id,
+                                         user_id=user_id))
         db.session.commit()
     except Exception:
         db.session.rollback()
